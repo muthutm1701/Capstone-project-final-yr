@@ -1,0 +1,1 @@
+https://github.com/STMicroelectronics/stm32f4xx-hal-driver tag v1.8.6 (HAL headers + the modules this project uses, unmodified).

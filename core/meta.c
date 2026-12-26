@@ -14,8 +14,10 @@ static int meta_is_valid(const boot_meta_t *m)
 {
     if (m->magic != META_MAGIC)
         return 0;
+#ifndef SB_ABLATION_NO_META_CRC
     if (crc32_compute(m, META_CRC_LEN) != m->crc32)
         return 0;     /* torn / interrupted write leaves a bad CRC */
+#endif
     if (!slot_valid(m->active_slot))
         return 0;
     if (m->pending_slot != SLOT_NONE && !slot_valid(m->pending_slot))
@@ -42,7 +44,12 @@ int meta_read(boot_meta_t *out)
 {
     boot_meta_t a, b;
     int va = meta_read_copy(0, &a) == SB_OK;
+#ifdef SB_ABLATION_SINGLE_META
+    int vb = 0;
+    (void)b;
+#else
     int vb = meta_read_copy(1, &b) == SB_OK;
+#endif
 
     if (!va && !vb)
         return SB_ERR_NO_META;
@@ -76,6 +83,9 @@ int meta_write(boot_meta_t *m)
         target = 1;
     else
         target = (a.seq <= b.seq) ? 0 : 1;
+#ifdef SB_ABLATION_SINGLE_META
+    target = 0;     /* one copy only: always erase the record we depend on */
+#endif
 
     m->magic = META_MAGIC;
     m->seq = max_seq + 1u;

@@ -36,7 +36,12 @@ static int check_slot(const boot_config_t *cfg, uint8_t slot, uint32_t min_versi
         return SB_ERR_ROLLBACK;
     if (require_newer && h->fw_version <= newer_than)
         return SB_ERR_ROLLBACK;
+#ifdef SB_ABLATION_NAIVE_ORDER
+    vi->fw_version = h->fw_version;   /* header looks fine: boot it unverified */
+    return SB_OK;
+#else
     return verify_image(slot, cfg->public_key, vi);
+#endif
 }
 
 static void set_jump(boot_decision_t *d, boot_why_t why, uint8_t slot, const verify_info_t *vi)

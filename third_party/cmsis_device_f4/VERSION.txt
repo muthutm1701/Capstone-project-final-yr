@@ -1,0 +1,1 @@
+https://github.com/STMicroelectronics/cmsis-device-f4 tag v2.6.12 (STM32F446 subset, unmodified).

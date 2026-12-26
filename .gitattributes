@@ -1,0 +1,7 @@
+# Keep LF everywhere so Makefiles, scripts and CI behave the same on Linux and Windows.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.bin binary
+*.img binary
+*.pdf binary

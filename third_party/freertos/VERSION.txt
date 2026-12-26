@@ -1,0 +1,1 @@
+https://github.com/FreeRTOS/FreeRTOS-Kernel tag V11.3.3 (kernel + GCC/ARM_CM4F port + heap_4, unmodified).

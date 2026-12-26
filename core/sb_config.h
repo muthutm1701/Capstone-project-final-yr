@@ -42,4 +42,11 @@
 /* A pending image must confirm itself within this many boots (R5). */
 #define SB_MAX_TRIALS        3u
 
+/* Research ablations: each one deliberately removes a safety mechanism so the
+ * power-cut simulator can show what that mechanism prevents. PC only. */
+#if (defined(SB_ABLATION_SINGLE_META) || defined(SB_ABLATION_NO_META_CRC) || \
+     defined(SB_ABLATION_NAIVE_ORDER)) && !defined(SB_SIM)
+#error "SB_ABLATION_* weakens the bootloader and is only allowed in the PC simulator"
+#endif
+
 #endif /* SB_CONFIG_H */

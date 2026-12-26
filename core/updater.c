@@ -68,6 +68,15 @@ int updater_begin(updater_t *u, upd_policy_t policy, uint8_t running_slot,
      * already 0xFF after the erase. */
     if (port_flash_write(slot_base(target), &h, sizeof h) != 0)
         return SB_ERR_FLASH;
+#ifdef SB_ABLATION_NAIVE_ORDER
+    /* naive order: announce the new image before its body is written */
+    if (policy == UPD_POLICY_UPDATE && meta_read(&m) == SB_OK) {
+        m.pending_slot = target;
+        m.trial_count = 0;
+        if (meta_write(&m) != SB_OK)
+            return SB_ERR_FLASH;
+    }
+#endif
 
     u->state = UPD_RECEIVING;
     u->policy = policy;
