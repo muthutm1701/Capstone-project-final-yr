@@ -1,0 +1,27 @@
+# Signing keys: NEVER commit the private key. Share it with the team out of band.
+keys/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Build outputs
+sim/build/
+firmware/*/build/
+build/
+*.bin
+*.img
+*.elf
+*.map
+*.hex
+*.o
+*.d
+
+# Raw experiment dumps (summaries and graphs in results/ ARE committed)
+results/raw/
+
+# Editors / OS
+.vscode/*.log
+.DS_Store
+Thumbs.db
