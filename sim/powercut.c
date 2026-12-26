@@ -202,6 +202,12 @@ static void recover(result_t *res)
             res->inv_ok = 0;
             res->note = "booted below anti-rollback floor";
         }
+        if (d.why == BOOT_WHY_FACTORY) {
+            /* all boot state was lost: the factory path activates the newest
+             * image without a trial (R5) and resets the rollback floor */
+            res->inv_ok = 0;
+            res->note = "metadata lost (factory path re-entered)";
+        }
         if (app_run(&d) == APP_HUNG) {
             sim_set_reset_reason(PORT_RESET_IWDG);
             continue;

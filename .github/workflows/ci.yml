@@ -1,0 +1,42 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cryptography matplotlib pyserial
+      - name: Unit + system tests (T1-T10)
+        run: make -C sim test
+      - name: Python signing <-> C verification
+        run: make -C sim interop PYTHON=python
+      - name: Host tools against the simulated board
+        run: make -C sim e2e PYTHON=python
+      - name: Power-cut simulation (fails the build if anything bricks)
+        run: make -C sim powercut N=1000
+      - name: Ablations (expected to brick; recorded for the paper)
+        run: make -C sim ablation N=500
+      - run: make -C sim plots PYTHON=python
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sim-results
+          path: results/
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi
+      - name: Build bootloader and all app variants
+        run: make -C firmware bootloader apps
+      - run: arm-none-eabi-size firmware/bootloader/build/bootloader.elf firmware/app/build/slotA/app_slotA.elf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-unsigned
+          path: |
+            firmware/bootloader/build/bootloader.bin
+            firmware/app/build/*/*.bin
